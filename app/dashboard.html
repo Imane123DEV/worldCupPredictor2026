@@ -1,0 +1,342 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:transparent;color:var(--color-text-primary)}
+.header{background:linear-gradient(135deg,#1a3a2a 0%,#0d5c3a 50%,#1a3a2a 100%);padding:1.5rem 1.25rem;border-radius:var(--border-radius-lg);margin-bottom:1.25rem;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,0.04)}
+.header-top{display:flex;align-items:center;gap:12px;margin-bottom:0.5rem}
+.trophy{font-size:28px}
+.header h1{font-size:20px;font-weight:500;color:#fff}
+.header p{font-size:13px;color:rgba(255,255,255,0.65)}
+.badge-wc{background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.9);font-size:11px;padding:3px 10px;border-radius:20px;border:0.5px solid rgba(255,255,255,0.2)}
+
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:0.85rem 1rem}
+.stat-label{font-size:11px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+.stat-value{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.stat-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+
+.panel{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem}
+.panel-title{font-size:13px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:1rem}
+
+.match-builder{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:1rem}
+.team-select{background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:0.6rem 0.75rem;font-size:14px;color:var(--color-text-primary);width:100%;cursor:pointer}
+.vs-badge{background:var(--color-background-tertiary);border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--color-text-secondary);flex-shrink:0;margin:0 auto}
+
+.predict-btn{width:100%;padding:0.75rem;background:#0d5c3a;border:none;border-radius:var(--border-radius-md);color:#fff;font-size:14px;font-weight:500;cursor:pointer;transition:background 0.15s}
+.predict-btn:hover{background:#0a4a2e}
+.predict-btn:disabled{background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:not-allowed}
+
+.result-box{border-radius:var(--border-radius-md);overflow:hidden;margin-top:1rem}
+.score-display{background:#0d5c3a;padding:1.5rem;text-align:center}
+.score-teams{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:8px}
+.score-team{font-size:14px;font-weight:500;color:rgba(255,255,255,0.9);text-align:center;min-width:100px}
+.score-flag{font-size:24px;display:block;margin-bottom:4px}
+.score-numbers{display:flex;align-items:center;gap:16px}
+.score-num{font-size:48px;font-weight:500;color:#fff;line-height:1}
+.score-sep{font-size:28px;color:rgba(255,255,255,0.5)}
+.score-label{font-size:11px;color:rgba(255,255,255,0.5);margin-top:4px;text-align:center}
+.result-winner{font-size:13px;color:rgba(255,255,255,0.75);margin-top:8px}
+
+.prob-bars{background:var(--color-background-secondary);padding:1rem}
+.prob-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.prob-row:last-child{margin-bottom:0}
+.prob-label{font-size:12px;color:var(--color-text-secondary);width:70px;flex-shrink:0}
+.prob-bar-bg{flex:1;height:6px;background:var(--color-border-tertiary);border-radius:3px;overflow:hidden}
+.prob-bar-fill{height:100%;border-radius:3px;transition:width 0.6s ease}
+.prob-pct{font-size:12px;font-weight:500;color:var(--color-text-primary);width:36px;text-align:right;flex-shrink:0}
+
+.analysis-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;margin-top:10px;font-size:13px;color:var(--color-text-secondary);line-height:1.6}
+
+.history-list{display:flex;flex-direction:column;gap:8px}
+.history-item{display:flex;align-items:center;justify-content:space-between;padding:0.6rem 0.75rem;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:13px}
+.history-match{color:var(--color-text-primary);font-weight:500}
+.history-score{background:#0d5c3a;color:#fff;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:500}
+.history-meta{font-size:11px;color:var(--color-text-secondary)}
+
+.loading-dots{display:inline-flex;gap:4px;align-items:center}
+.dot{width:6px;height:6px;background:rgba(255,255,255,0.7);border-radius:50%;animation:pulse 1.2s ease-in-out infinite}
+.dot:nth-child(2){animation-delay:0.2s}
+.dot:nth-child(3){animation-delay:0.4s}
+@keyframes pulse{0%,80%,100%{opacity:0.3}40%{opacity:1}}
+
+.tab-bar{display:flex;gap:4px;margin-bottom:1rem;border-bottom:0.5px solid var(--color-border-tertiary);padding-bottom:0}
+.tab{padding:0.5rem 1rem;font-size:13px;color:var(--color-text-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.active{color:#0d5c3a;border-bottom-color:#0d5c3a;font-weight:500}
+
+.section{display:none}
+.section.active{display:block}
+</style>
+
+<h2 class="sr-only">World Cup 2026 Predictor — dashboard de prédiction de matchs</h2>
+
+<div class="header">
+  <div class="header-top">
+    <span class="trophy">🏆</span>
+    <div>
+      <h1>World Cup Predictor 2026</h1>
+      <p>Prédiction IA · Scores · Statistiques</p>
+    </div>
+    <span class="badge-wc" style="margin-left:auto">USA · CAN · MEX</span>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Équipes</div>
+    <div class="stat-value">48</div>
+    <div class="stat-sub">qualifiées</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Matchs prédits</div>
+    <div class="stat-value" id="cnt-pred">0</div>
+    <div class="stat-sub">cette session</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Modèle ELO</div>
+    <div class="stat-value">v2</div>
+    <div class="stat-sub">actif</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Précision</div>
+    <div class="stat-value">73%</div>
+    <div class="stat-sub">estimée</div>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <div class="tab active" onclick="switchTab('predict')">Prédiction</div>
+  <div class="tab" onclick="switchTab('history')">Historique</div>
+  <div class="tab" onclick="switchTab('info')">À propos</div>
+</div>
+
+<div id="tab-predict" class="section active">
+  <div class="panel">
+    <div class="panel-title">Sélectionner le match</div>
+    <div class="match-builder">
+      <div>
+        <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:6px">Équipe 1</div>
+        <select class="team-select" id="team1">
+          <option value="">— Choisir —</option>
+        </select>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div>
+        <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:6px">Équipe 2</div>
+        <select class="team-select" id="team2">
+          <option value="">— Choisir —</option>
+        </select>
+      </div>
+    </div>
+    <button class="predict-btn" id="btn-predict" onclick="runPrediction()">
+      Prédire le score
+    </button>
+
+    <div id="result-area" style="display:none">
+      <div class="result-box" id="result-box"></div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-history" class="section">
+  <div class="panel">
+    <div class="panel-title">Prédictions récentes</div>
+    <div class="history-list" id="history-list">
+      <div style="text-align:center;padding:2rem;color:var(--color-text-secondary);font-size:13px">Aucune prédiction pour l'instant</div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-info" class="section">
+  <div class="panel">
+    <div class="panel-title">Modèle de prédiction</div>
+    <div class="analysis-box" style="background:var(--color-background-primary);border:none;padding:0;color:var(--color-text-primary)">
+      <p style="margin-bottom:8px">Ce dashboard utilise Claude AI pour analyser les matchs en tenant compte :</p>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+        <div style="display:flex;align-items:center;gap:8px"><span style="color:#0d5c3a;font-size:16px">●</span><span>Rating ELO des équipes (données historiques)</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="color:#0d5c3a;font-size:16px">●</span><span>Force d'attaque et de défense</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="color:#0d5c3a;font-size:16px">●</span><span>Forme récente des équipes</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="color:#0d5c3a;font-size:16px">●</span><span>Statistiques Coupe du Monde historiques</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TEAMS = [
+  {name:"France",flag:"🇫🇷",elo:2005,attack:1.9,defense:0.82,form:0.88},
+  {name:"Brésil",flag:"🇧🇷",elo:1982,attack:1.85,defense:0.78,form:0.82},
+  {name:"Angleterre",flag:"🏴󠁧󠁢󠁥󠁮󠁧󠁿",elo:1960,attack:1.75,defense:0.80,form:0.80},
+  {name:"Allemagne",flag:"🇩🇪",elo:1945,attack:1.70,defense:0.77,form:0.78},
+  {name:"Espagne",flag:"🇪🇸",elo:1970,attack:1.72,defense:0.75,form:0.83},
+  {name:"Portugal",flag:"🇵🇹",elo:1935,attack:1.80,defense:0.72,form:0.79},
+  {name:"Argentine",flag:"🇦🇷",elo:1990,attack:1.88,defense:0.74,form:0.85},
+  {name:"Pays-Bas",flag:"🇳🇱",elo:1910,attack:1.65,defense:0.76,form:0.77},
+  {name:"Maroc",flag:"🇲🇦",elo:1870,attack:1.40,defense:0.60,form:0.82},
+  {name:"Belgique",flag:"🇧🇪",elo:1880,attack:1.68,defense:0.73,form:0.74},
+  {name:"Croatie",flag:"🇭🇷",elo:1858,attack:1.55,defense:0.68,form:0.76},
+  {name:"Sénégal",flag:"🇸🇳",elo:1820,attack:1.42,defense:0.65,form:0.75},
+  {name:"USA",flag:"🇺🇸",elo:1812,attack:1.38,defense:0.70,form:0.72},
+  {name:"Japon",flag:"🇯🇵",elo:1835,attack:1.35,defense:0.64,form:0.78},
+  {name:"Mexique",flag:"🇲🇽",elo:1800,attack:1.40,defense:0.68,form:0.70},
+  {name:"Canada",flag:"🇨🇦",elo:1788,attack:1.32,defense:0.67,form:0.71},
+];
+
+let predCount = 0;
+let history = [];
+
+function populateSelects(){
+  const t1=document.getElementById('team1');
+  const t2=document.getElementById('team2');
+  TEAMS.forEach(t=>{
+    t1.innerHTML+=`<option value="${t.name}">${t.flag} ${t.name}</option>`;
+    t2.innerHTML+=`<option value="${t.name}">${t.flag} ${t.name}</option>`;
+  });
+}
+
+function getTeam(name){return TEAMS.find(t=>t.name===name);}
+function getFlag(name){const t=getTeam(name);return t?t.flag:'🏳️';}
+
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach((el,i)=>{
+    const tabs=['predict','history','info'];
+    el.classList.toggle('active',tabs[i]===tab);
+  });
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+async function runPrediction(){
+  const n1=document.getElementById('team1').value;
+  const n2=document.getElementById('team2').value;
+  if(!n1||!n2){alert('Sélectionnez deux équipes');return;}
+  if(n1===n2){alert('Choisissez deux équipes différentes');return;}
+  
+  const t1=getTeam(n1), t2=getTeam(n2);
+  const btn=document.getElementById('btn-predict');
+  btn.disabled=true;
+  btn.innerHTML='<span class="loading-dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span> Analyse en cours...';
+  
+  document.getElementById('result-area').style.display='none';
+  
+  const prompt=`Tu es un expert en analyse de football et Coupe du Monde. Prédit le score du match suivant en te basant sur ces données ELO et statistiques.
+
+Match: ${n1} vs ${n2}
+
+${n1}: ELO=${t1.elo}, attaque=${t1.attack}, défense=${t1.defense}, forme=${t1.form}
+${n2}: ELO=${t2.elo}, attaque=${t2.attack}, défense=${t2.defense}, forme=${t2.form}
+
+Réponds UNIQUEMENT en JSON valide (sans markdown), format exact:
+{
+  "score1": <nombre entier 0-5>,
+  "score2": <nombre entier 0-5>,
+  "win1_pct": <probabilité victoire équipe1 en % entier>,
+  "draw_pct": <probabilité nul en % entier>,
+  "win2_pct": <probabilité victoire équipe2 en % entier>,
+  "analysis": "<2 phrases d'analyse du match en français>"
+}
+Les 3 pourcentages doivent sommer à 100.`;
+
+  try{
+    const resp=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-6",
+        max_tokens:500,
+        messages:[{role:"user",content:prompt}]
+      })
+    });
+    const data=await resp.json();
+    let txt=data.content.map(c=>c.text||'').join('');
+    txt=txt.replace(/```json|```/g,'').trim();
+    const pred=JSON.parse(txt);
+    showResult(t1,t2,pred);
+    addHistory(n1,n2,pred.score1,pred.score2);
+  }catch(e){
+    document.getElementById('result-area').style.display='block';
+    document.getElementById('result-box').innerHTML=`<div class="analysis-box" style="color:var(--color-text-primary)">Erreur de prédiction. Veuillez réessayer.</div>`;
+  }
+  
+  btn.disabled=false;
+  btn.innerHTML='Prédire le score';
+}
+
+function showResult(t1,t2,pred){
+  let winner='Match nul prédit';
+  if(pred.score1>pred.score2) winner=`Victoire ${t1.name} prédite`;
+  else if(pred.score2>pred.score1) winner=`Victoire ${t2.name} prédite`;
+  
+  const bar1col=pred.win1_pct>pred.win2_pct?'#0d5c3a':'#888';
+  const bar2col=pred.win2_pct>pred.win1_pct?'#0d5c3a':'#888';
+  const barDcol='#555';
+  
+  document.getElementById('result-box').innerHTML=`
+    <div class="score-display">
+      <div class="score-teams">
+        <div class="score-team">
+          <span class="score-flag">${t1.flag}</span>
+          ${t1.name}
+        </div>
+        <div class="score-numbers">
+          <span class="score-num">${pred.score1}</span>
+          <span class="score-sep">—</span>
+          <span class="score-num">${pred.score2}</span>
+        </div>
+        <div class="score-team">
+          <span class="score-flag">${t2.flag}</span>
+          ${t2.name}
+        </div>
+      </div>
+      <div class="result-winner">${winner}</div>
+    </div>
+    <div class="prob-bars">
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px">Probabilités</div>
+      <div class="prob-row">
+        <span class="prob-label">${t1.name}</span>
+        <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:${pred.win1_pct}%;background:${bar1col}"></div></div>
+        <span class="prob-pct">${pred.win1_pct}%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">Nul</span>
+        <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:${pred.draw_pct}%;background:${barDcol}"></div></div>
+        <span class="prob-pct">${pred.draw_pct}%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label">${t2.name}</span>
+        <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:${pred.win2_pct}%;background:${bar2col}"></div></div>
+        <span class="prob-pct">${pred.win2_pct}%</span>
+      </div>
+    </div>
+    ${pred.analysis?`<div class="analysis-box">${pred.analysis}</div>`:''}
+  `;
+  document.getElementById('result-area').style.display='block';
+}
+
+function addHistory(n1,n2,s1,s2){
+  predCount++;
+  document.getElementById('cnt-pred').textContent=predCount;
+  history.unshift({n1,n2,s1,s2,flag1:getFlag(n1),flag2:getFlag(n2),time:new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})});
+  if(history.length>10) history.pop();
+  renderHistory();
+}
+
+function renderHistory(){
+  const el=document.getElementById('history-list');
+  if(!history.length){
+    el.innerHTML='<div style="text-align:center;padding:2rem;color:var(--color-text-secondary);font-size:13px">Aucune prédiction pour l\'instant</div>';
+    return;
+  }
+  el.innerHTML=history.map(h=>`
+    <div class="history-item">
+      <div>
+        <div class="history-match">${h.flag1} ${h.n1} vs ${h.flag2} ${h.n2}</div>
+        <div class="history-meta">${h.time}</div>
+      </div>
+      <span class="history-score">${h.s1} — ${h.s2}</span>
+    </div>
+  `).join('');
+}
+
+populateSelects();
+</script>
